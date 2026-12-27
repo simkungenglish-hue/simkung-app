@@ -7,15 +7,35 @@
 <link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="심쿵 학원관리">
 <meta name="theme-color" content="#e2466a">
-<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#fff3f5;color:#2a2230;font:17px/1.6 "Malgun Gothic","Apple SD Gothic Neo",sans-serif}
-main{width:min(420px,88vw);text-align:center}img{width:120px;border-radius:27px}h1{font-size:24px;margin:16px 0 20px}
-a,button{display:block;width:100%;box-sizing:border-box;padding:14px;border-radius:12px;font:700 17px/1.4 inherit;font-family:inherit;text-decoration:none;margin:10px 0;border:0;cursor:pointer}
-button{background:#d53a5f;color:#fff}a{background:#fff;color:#c22f53;border:1px solid #f0b9c5}p{text-align:left;font-size:15px}</style></head>
+<style>[hidden]{display:none!important}
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:#fff3f5;color:#2a2230;font:17px/1.6 "Malgun Gothic","Apple SD Gothic Neo",sans-serif}
+main{width:min(420px,88vw);text-align:center;padding:24px 0}img{width:120px;border-radius:27px}h1{font-size:24px;margin:16px 0 20px}
+a,button{display:block;width:100%;box-sizing:border-box;padding:14px;border-radius:12px;font-family:inherit;font-size:17px;font-weight:700;text-decoration:none;margin:10px 0;border:0;cursor:pointer}
+button{background:#d53a5f;color:#fff}a{background:#fff;color:#c22f53;border:1px solid #f0b9c5}
+#how{text-align:left;background:#fff;border-radius:12px;padding:14px 18px;margin:14px 0}#how b{display:block}#how ol{margin:6px 0 0;padding-left:22px}#how li{margin:5px 0}</style></head>
 <body><main><img src="icon-512.png" alt=""><h1>심쿵영어 학원관리</h1>
-<button id="add" hidden>이 기계에 설치하기</button><a id="go" href="https://claude.ai/artifact/Ng1gXVuwCK51SroUDrdbqR">대시보드 열기</a>
-<p id="how">휴대폰·태블릿은 브라우저 메뉴에서 「홈 화면에 추가」를 누르세요. 컴퓨터는 크롬 주소창 오른쪽의 설치 단추를 누르세요.</p></main>
+<button id="add">이 기계에 설치하기</button>
+<div id="how" hidden></div>
+<a id="go" href="https://claude.ai/artifact/Ng1gXVuwCK51SroUDrdbqR">대시보드 열기</a></main>
 <script>
-if (navigator.standalone || matchMedia("(display-mode: standalone)").matches) location.replace(document.getElementById("go").href);
-let ev; addEventListener("beforeinstallprompt", e => { e.preventDefault(); ev = e; add.hidden = false; how.hidden = true; });
-document.getElementById("add").onclick = () => ev && ev.prompt();
+const $ = id => document.getElementById(id), ua = navigator.userAgent, url = location.origin + location.pathname;
+if (navigator.standalone || matchMedia("(display-mode: standalone)").matches) location.replace($("go").href);
+const ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1), android = /Android/.test(ua), kakao = /KAKAOTALK/i.test(ua);
+const S = { /* 자동 설치 창이 없는 기계에서는 직접 하는 방법을 보여 준다 */
+  ios: ["아이폰·아이패드에서 설치하기", ["사파리로 이 화면을 열어요.", "아래쪽(아이패드는 위쪽)의 공유 버튼 <b style='display:inline'>□↑</b>을 눌러요.", "목록을 내려 「홈 화면에 추가」를 누르고 「추가」를 눌러요."]],
+  samsung: ["삼성 인터넷에서 설치하기", ["아래쪽 메뉴 버튼(☰)을 눌러요.", "「현재 페이지 추가」를 누르고 「홈 화면」을 골라요."]],
+  android: ["크롬에서 설치하기", ["오른쪽 위 메뉴 버튼(⋮)을 눌러요.", "「홈 화면에 추가」나 「앱 설치」를 눌러요."]],
+  pc: ["컴퓨터에서 설치하기", ["크롬이나 엣지로 이 화면을 열어요.", "크롬은 오른쪽 위 ⋮ → 「전송, 저장, 공유」 → 「페이지를 앱으로 설치」를 눌러요.", "엣지는 오른쪽 위 ⋯ → 「앱」 → 「이 사이트를 앱으로 설치」를 눌러요."]] };
+function how(){ const s = S[ios ? "ios" : /SamsungBrowser/.test(ua) ? "samsung" : android ? "android" : "pc"];
+  $("how").innerHTML = "<b>" + s[0] + "</b><ol>" + s[1].map(x => "<li>" + x + "</li>").join("") + "</ol>"; $("how").hidden = false; }
+let ev = null;
+addEventListener("beforeinstallprompt", e => { e.preventDefault(); ev = e; });
+addEventListener("appinstalled", () => { $("add").hidden = true; $("how").innerHTML = "<b>설치됐어요.</b>홈 화면이나 바탕화면에서 「심쿵 학원관리」를 눌러 여세요."; $("how").hidden = false; });
+$("add").onclick = async () => {
+  if (kakao){ location.href = "kakaotalk://web/openExternal?url=" + encodeURIComponent(url); how(); return; }
+  if (!ev) return how();
+  const e = ev; ev = null;
+  try { await e.prompt(); const c = await e.userChoice; if (c.outcome !== "accepted") how(); } catch (x) { how(); }
+};
+if (ios) how();
 </script></body></html>
